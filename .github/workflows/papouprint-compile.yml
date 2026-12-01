@@ -1,0 +1,40 @@
+name: PapouPrint MK4S compile check
+on:
+  push:
+    branches: ['papouprint/0.1.0-alpha']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [baseline, experimental]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.source == 'baseline' && 'b1043d68be188ad27ea72a14e160140e30e589f0' || github.sha }}
+          fetch-depth: 0
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - name: Audit experimental paths
+        if: matrix.source == 'experimental'
+        shell: bash
+        run: |
+          git diff --name-only b1043d68be188ad27ea72a14e160140e30e589f0 HEAD | while IFS= read -r path; do
+            case "$path" in
+              src/gui/screen_home.cpp|papouprint/README.md|.github/workflows/papouprint-compile.yml) ;;
+              *) echo "Unexpected changed path: $path"; exit 1 ;;
+            esac
+          done
+      - name: Compile MK4 family
+        run: python utils/build.py --preset mk4 --build-type release --bootloader yes
+      - name: Run unit tests
+        run: python utils/build_tests.py --run
+      # Intentionally do not publish firmware artifacts.
