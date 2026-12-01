@@ -237,12 +237,20 @@ screen_home_data_t::screen_home_data_t()
         // #error dead code found by automatic analyses (see BFW-5461)
         sb.append_string("SIGNATURE OAK ");
 #else
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+        sb.append_string("PapouPrint ALPHA ");
+#else
         sb.append_string("PRUSA ");
+#endif
         sb.append_string(PrinterModelInfo::current().display_str());
         sb.append_string(" ");
 #endif
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+        sb.append_string("0.1");
+#else
         sb.append_string(version::project_version);
         sb.append_string(version::project_version_suffix_short);
+#endif
 #if DEVELOPER_MODE()
         // #error dead code found by automatic analyses (see BFW-5461)
         sb.append_string(" DEV");
@@ -251,6 +259,10 @@ screen_home_data_t::screen_home_data_t()
         sb.append_string(" DBG");
 #endif
         header.SetText(string_view_utf8::MakeRAM(header_text.data()));
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+        // Cosmetic accent only; retain original warning and control colors.
+        header.label.SetTextColor(Color::from_rgb(153, 102, 255));
+#endif
     }
 
     for (uint8_t row = 0; row < 2; row++) {
