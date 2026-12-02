@@ -1,0 +1,10 @@
+{
+  "printers": [
+    {
+      "id": "mk4s",
+      "name": "MK4S",
+      "host": "192.168.1.100",
+      "api_key": "REPLACE_ME"
+    }
+  ]
+}
