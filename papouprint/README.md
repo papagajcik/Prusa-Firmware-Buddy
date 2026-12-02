@@ -1,36 +1,17 @@
-# PapouPrint OS 0.1.0-alpha — MK4S development
+# PapouPrint OS 0.3.0-dev — MK4S development
 
-**EXPERIMENTAL SOURCE ONLY — DO NOT FLASH.** This is an unofficial fork, not a Prusa release. The upstream `version.txt` reports 8.0.2; the baseline is commit `b1043d68be188ad27ea72a14e160140e30e589f0` (not a verified official release tag).
+Unofficial experimental source. **Not a hardware-validated release. Do not flash.**
 
-## Native changes
-- MK4-family home title and purple title accent.
-- Original menu actions, footer, dialogs, printing engine and safety code retained.
-- MK4S uses the upstream `mk4` build preset. No bootloader modifications or signature bypasses.
+Upstream source version: 8.0.2, baseline commit b1043d68be188ad27ea72a14e160140e30e589f0 (not verified as an official release tag).
 
-## Build on a development computer
-Install Python 3 and requests, then from repository root:
-```sh
-python3 utils/build.py --preset mk4 --build-type release --bootloader yes
-python3 utils/build_tests.py --run
-```
-Build output is under build/products. Do not copy any output to the printer. CI compilation is not hardware validation.
+## Development
+Home branding, 21 PNGs, enlarged touch targets, startup progress styling, read-only print statistics, shortcuts to existing UI menus. Original safety logic and printer actions are retained. The companion web application is separate and read-only; see companion/README.md.
 
-## Acceptance gates (all pending)
-1. Compile unmodified baseline and modified branch with identical tools.
-2. Run upstream unit tests and audit diff against baseline.
-3. Review flash/RAM usage and UI rendering, encoder, touch, USB, disabled states, dialogs and emergency/error visibility.
-4. Qualified supervised hardware testing on a separate development printer, with original protections and known recovery procedure. No unsupervised printing during development.
-5. Explicit approval before any hardware release.
+## Validation
+Use the GitHub Actions workflow on papouprint/0.3.0-dev. It uses Python 3.12 and upstream dependencies, builds the MK4 family with EMPTY bootloader mode, checks that the xBuddy bootloader-update code and BBF payload are absent, runs unit tests and attempts upstream simulator smoke tests with a separate no-bootloader build.
 
-## Feature backlog
-| Feature | Status |
-| --- | --- |
-| Native home branding | Source implemented; not compiled |
-| Full layout, icons, startup screen | Pending |
-| User/printer name, light/dark theme, favorites | Pending native implementation |
-| Print history, cost, filament inventory, maintenance | Companion prototype only; pending real data and validation |
-| Web administration, notifications, Home Assistant, fleet, backup | Companion prototype/planned integration; pending real device validation |
+Do not use the historical --bootloader yes build instructions for this project: that mode enables upstream bootloader updating. No hardware-flashable artifact is published by this workflow.
 
-Network integration should use read-only PrusaLink initially. Do not store API credentials in Git, publish firmware binaries or modify temperature, motion, bootloader, watchdog or error handling as part of this UI work.
+See RELEASE-GATES.md for outstanding checks, official recovery references and limitations. A successful build, signature/checksum inspection or emulator run does not establish hardware safety. The Appendix is irreversible. No changes to the bootloader, heating, motor control, or safety protections are intended.
 
 Upstream license terms remain in effect, including GPLv3 for source code and separate graphics/font terms in LICENSE.md.
