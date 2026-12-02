@@ -104,7 +104,7 @@ constexpr std::array stats {
 #if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
     Stat {
         .title = N_("PapouPrint build"),
-        .fmt_f = [](StringBuilder &sb) { sb.append_string("0.2 DEV"); },
+        .fmt_f = [](StringBuilder &sb) { sb.append_string("0.3 DEV"); },
     },
     Stat {
         .title = N_("Lifetime print hours"),

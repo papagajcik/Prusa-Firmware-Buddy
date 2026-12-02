@@ -1,42 +1,22 @@
-# PapouPrint OS — cesta k 1.0.0
+# PapouPrint OS 0.3.0-dev — release readiness
 
-**0.2.0-dev. Nejde o hardware-ověřený release. NEFLASHOVAT.**
+NOT a stable or hardware-validated release. Do not flash a production printer. The original 0.2.0 source and green CI remain available.
 
-Základ: Prusa Buddy 8.0.2, upstream commit b1043d68be188ad27ea72a14e160140e30e589f0.
-Poslední zelený CI: 7212b406e1827eecc512b9b3a02204acd96f1f1b (run 46850562953).
-Nové změny: 7 samostatných ikon s normálním, aktivním a zakázaným stavem (21 PNG); upravené rozmístění dlaždic; startup progress branding; dva informační řádky v původních statistikách. Zůstávají původní akce, chybové dialogy, footer, tiskové jádro i bezpečnostní kód. Grafika je pro MK4 rodinu, nikoli výhradně pro jednu fyzickou MK4S.
+## Implemented
+- 21 home PNGs, original focus and disabled icons semantics, expanded 112x108 touch targets for icon and label, encoder navigation unchanged.
+- Native Info shortcuts to existing messages, PrusaLink and user interface screens; original statistics, safety dialogs, print actions and settings retained.
+- Read-only Companion with manual history, cost, inventory, reminders, theme, owner and backups. No print commands.
+- Build with upstream EMPTY bootloader mode (existing xBuddy loader, no update). CI checks generated BOOTLOADER_UPDATE=0, absence of bootloader update object, BBF MK4 family header and checksum, and rejects bootloader TLV types 5–8, 11–12 and unknown types. This does not exclude stock ESP/MMU resource updates and does not guarantee flash recovery.
+- Baseline and modified builds receive the same checks, including original upstream emulator smoke tests. New results pending.
 
-## Další vývoj
+## Required before 1.0.0
+1. Confirm all CI checks on the exact commit. Examine binary size, resource layout, logs and changes against baseline.
+2. Run visual emulator tests: boot, menus, focus, touch targets, disabled states, USB, and error visibility. Automated smoke tests are not full emulator or hardware coverage.
+3. Finish and validate remaining native UI screens/settings, automatic job history and real PrusaLink integration. Companion stores manual data locally; does not manage printer settings.
+4. Qualified independent review and supervised testing on a separate development MK4S. Confirm recovery with official firmware and preserve configuration backups. Do not bypass signature checks or change physical protection without understanding irreversible consequences.
+5. Record hardware test results and review before publishing 1.0.0. No production binary is published by this workflow.
 
-- [x] Základní branding a zelené CI 0.1.0
-- [x] Zdrojové změny 0.2.0: home tiles, startup, statistiky
-- [ ] Nové CI pro 0.2.0 (build + unit testy + PNG kontrola)
-- [ ] Emulátor: funkční start a kontrola všech stavů displeje
-- [ ] Dokončení nativního designu dalších obrazovek, témat a uživatelských nastavení
-- [ ] Companion: statistiky skutečných tisků, inventář, kalkulace, údržba, notifikace, zálohy, fleet
-- [ ] Revize zdrojového diffu a porovnání flash/RAM s originálem
-- [ ] Odborná nezávislá kontrola a ověření recovery na vyhrazeném hardwaru
-- [ ] Supervidované fyzické testy a písemné záznamy
-- [ ] Rozhodnutí o vydání 1.0.0
+Official recovery: https://help.prusa3d.com/article/how-to-downgrade-firmware-core-one-mk4-s-mk3-9-s-mk3-5-s-xl_725930
+Official custom firmware guidance: https://help.prusa3d.com/article/flashing-custom-firmware-core-one-l-core-one-mk4-s-mk3-9-s-mk3-5-s_814967
 
-## Emulátor (Ubuntu 24.04, Python 3.12)
-
-Z rootu checkoutu:
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-pip install 'click~=8.1.3'
-python utils/build.py --preset mk4 --build-type release --bootloader no
-python utils/simulator build/mk4_release_noboot --printer MK4
-```
-
-Emulaci zatím nikdo neověřil. Není zárukou chování fyzické tiskárny.
- 
-## Kontrolní protokol
-
-Ke každému výsledku ulož commit SHA, datum, tester, zařízení a log/screenshot.
-Testy: první start/restart, čitelnost všech menu, dotyk a enkodér, zakázané stavy USB/MMU, návrat z menu, viditelnost teplot a chyb, srovnání s originálem. Pozdější fyzické testy pouze s odborným dozorem na testovací tiskárně, nikoli na produkčním zařízení bez nezávislé revize. Jakákoli odchylka bezpečnostních funkcí = stop a nevydat. Neobcházet podpis ani ochrany. Před nasazením ověřit obnovu originálního FW a stav bootloaderu.
-
-CI nepřikládá flashovatelné soubory. Úspěšný build a unit testy nejsou hardware certifikace. Nevydávat 1.0.0, dokud nejsou brány doložené.
+Returning to official firmware is not guaranteed in case of physical damage, boot failure, or flash corruption. A broken Appendix seal cannot be restored by reinstalling software.

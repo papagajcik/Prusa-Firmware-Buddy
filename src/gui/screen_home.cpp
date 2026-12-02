@@ -120,6 +120,12 @@ constexpr size_t buttonTextHeight = 23;
 
 constexpr size_t buttonTopOffset = 53;
 constexpr size_t buttonTextTopOffset = buttonTopOffset + GuiDefaults::ButtonIconSize + 5;
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+static_assert(buttonTextWidth == GuiDefaults::ButtonIconSize + 32);
+static_assert(buttonTextHeight + 5 == 28);
+static_assert(GuiDefaults::ButtonIconVerticalSpacing >= 28);
+static_assert(buttonsXSpacing >= 32);
+#endif
 #endif
 
 constexpr size_t buttonTextSpacing = GuiDefaults::ButtonIconSize + buttonsXSpacing - buttonTextWidth;
@@ -256,7 +262,7 @@ screen_home_data_t::screen_home_data_t()
         sb.append_string(" ");
 #endif
 #if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
-        sb.append_string("0.2");
+        sb.append_string("0.3");
 #else
         sb.append_string(version::project_version);
         sb.append_string(version::project_version_suffix_short);

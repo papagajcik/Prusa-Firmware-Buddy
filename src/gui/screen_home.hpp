@@ -9,6 +9,7 @@
 #include <guiconfig/guiconfig.h>
 #include <option/has_mmu2.h>
 #include <option/has_nfc.h>
+#include <option/signature_oak.h>
 
 #if HAS_MMU2()
     #include "../../lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_state.h"
@@ -45,7 +46,21 @@ private:
 #if HAS_MINI_DISPLAY()
     window_icon_t logo;
 #endif
+    // Keep original click dispatch, focus and disabled handling. Only enlarge hit testing.
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+    class HomeTile final : public WindowMultiIconButton {
+    public:
+        using WindowMultiIconButton::WindowMultiIconButton;
+        Rect16 get_rect_for_touch() const override {
+            const Rect16 r = GetRect();
+            // The label extends 16 px on either side and 28 px below the icon.
+            return Rect16(r.Left() - 16, r.Top(), r.Width() + 32, r.Height() + 28);
+        }
+    };
+    HomeTile w_buttons[button_count];
+#else
     WindowMultiIconButton w_buttons[button_count];
+#endif
     window_text_t w_labels[button_count];
 
 #if HAS_NFC()

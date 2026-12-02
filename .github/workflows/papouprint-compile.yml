@@ -1,7 +1,7 @@
 name: PapouPrint MK4S compile check
 on:
   push:
-    branches: ['papouprint/0.2.0-dev']
+    branches: ['papouprint/0.3.0-dev']
   workflow_dispatch:
 concurrency:
   group: papouprint-${{ github.ref }}
@@ -11,7 +11,7 @@ permissions:
 jobs:
   compile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +41,7 @@ jobs:
         run: |
           git diff --name-only b1043d68be188ad27ea72a14e160140e30e589f0 HEAD | while IFS= read -r path; do
             case "$path" in
-              src/gui/screen_home.cpp|src/gui/screen_splash.cpp|src/gui/screen_menu_statistics.cpp|src/gui/res/MK4_used_imgs.txt|src/gui/res/png/papouprint_*_80x80*.png|papouprint/*|.github/workflows/papouprint-compile.yml) ;;
+              src/gui/screen_home.cpp|src/gui/screen_home.hpp|src/gui/screen_menu_info.hpp|src/gui/screen_splash.cpp|src/gui/screen_menu_statistics.cpp|src/gui/res/MK4_used_imgs.txt|src/gui/res/png/papouprint_*_80x80*.png|papouprint/*|.github/workflows/papouprint-compile.yml) ;;
               *) echo "Unexpected changed path: $path"; exit 1 ;;
             esac
           done
@@ -58,11 +58,54 @@ jobs:
                   assert im.size == (80, 80), file
                   im.verify()
           PY
-      - name: Compile MK4 family
-        run: python utils/build.py --preset mk4 --build-type release --bootloader yes
+      - name: Compile MK4 family without bootloader update
+        run: python utils/build.py --preset mk4 --build-type release --bootloader empty
+      - name: Audit bootloader flags and BBF
+        shell: bash
+        run: |
+          grep -Fx '#define BOOTLOADER() 1' build/mk4_release_emptyboot/include/option/bootloader.h
+          grep -Fx '#define BOOTLOADER_UPDATE() 0' build/mk4_release_emptyboot/include/option/bootloader_update.h
+          if grep -F 'bootloader_update.cpp.obj' build/mk4_release_emptyboot/build.ninja; then
+            echo 'Unexpected bootloader update object'
+            exit 1
+          fi
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p = Path('build/mk4_release_emptyboot/firmware.bbf')
+          b = p.read_bytes()
+          assert len(b) >= 576, 'truncated header'
+          assert b[111:113] == bytes([1, 2]) and b[114] == 4, 'wrong printer family or BBF version'
+          end = 576 + int.from_bytes(b[96:100], 'little')
+          assert 576 < end <= len(b), 'invalid firmware length'
+          assert hashlib.sha256(b[96:end]).digest() == b[64:96], 'invalid firmware checksum'
+          seen = set()
+          pos = end
+          while pos < len(b):
+              assert len(b) - pos >= 5, 'truncated TLV'
+              typ = b[pos]
+              size = int.from_bytes(b[pos+1:pos+5], 'little')
+              pos += 5
+              assert size <= len(b) - pos, 'truncated payload'
+              assert typ in (1, 2, 3, 4, 9, 10), f'unexpected or bootloader TLV {typ}'
+              assert typ not in seen, 'duplicate TLV'
+              seen.add(typ)
+              pos += size
+          assert 9 in seen and 10 in seen, 'resources missing'
+          print('BBF checksum and TLVs verified; no xBuddy bootloader-update payload.')
+          print('SHA256:', hashlib.sha256(b).hexdigest())
+          PY
       - name: Run unit tests
         run: python utils/build_tests.py --run
-      # Intentionally do not publish firmware artifacts.
+      - name: Install emulator test dependencies
+        run: python -m pip install -r integration-test-requirements.txt
+      - name: Build simulator variant
+        run: python utils/build.py --preset mk4 --build-type release --bootloader no
+      - name: Run upstream emulator smoke tests
+        timeout-minutes: 25
+        run: |
+          timeout 1400s python -m pytest tests/integration/test_basic_examples.py --firmware build/mk4_release_noboot/firmware.bin -v --log-cli-level info
+      # Intentionally do not publish hardware-flashable files before physical readiness review.
 
   companion:
     runs-on: ubuntu-24.04

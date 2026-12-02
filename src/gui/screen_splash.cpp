@@ -54,7 +54,7 @@ ScreenSplash::ScreenSplash()
 
 #if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
     // Preserve all real bootstrap stage messages and timing.
-    snprintf(text_progress_buffer, sizeof(text_progress_buffer), "PapouPrint 0.2 DEV");
+    snprintf(text_progress_buffer, sizeof(text_progress_buffer), "PapouPrint 0.3 DEV");
 #else
     snprintf(text_progress_buffer, sizeof(text_progress_buffer), "Firmware %s", version::project_version_full);
 #endif
