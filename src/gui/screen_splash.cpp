@@ -16,6 +16,7 @@
 #include <option/has_xbuddy_extension.h>
 #include <option/has_xl_can.h>
 #include <option/resources.h>
+#include <option/signature_oak.h>
 #include <version/version.hpp>
 
 #if HAS_MINI_DISPLAY()
@@ -35,17 +36,28 @@
 
 using buddy::BootstrapStage;
 
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+static constexpr Color splash_accent = Color::from_rgb(153, 102, 255);
+#else
+static constexpr Color splash_accent = COLOR_BRAND;
+#endif
+
 ScreenSplash::ScreenSplash()
     : screen_t()
     , text_progress(this, Rect16(0, SPLASHSCREEN_VERSION_Y, GuiDefaults::ScreenWidth, 18), is_multiline::no)
-    , progress(this, Rect16(SPLASHSCREEN_PROGRESSBAR_X, SPLASHSCREEN_PROGRESSBAR_Y, SPLASHSCREEN_PROGRESSBAR_W, SPLASHSCREEN_PROGRESSBAR_H), COLOR_BRAND, COLOR_GRAY, 6) {
+    , progress(this, Rect16(SPLASHSCREEN_PROGRESSBAR_X, SPLASHSCREEN_PROGRESSBAR_Y, SPLASHSCREEN_PROGRESSBAR_W, SPLASHSCREEN_PROGRESSBAR_H), splash_accent, COLOR_GRAY, 6) {
     ClrMenuTimeoutClose();
 
     text_progress.set_font(Font::small);
     text_progress.SetAlignment(Align_t::Center());
     text_progress.SetTextColor(COLOR_GRAY);
 
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+    // Preserve all real bootstrap stage messages and timing.
+    snprintf(text_progress_buffer, sizeof(text_progress_buffer), "PapouPrint 0.2 DEV");
+#else
     snprintf(text_progress_buffer, sizeof(text_progress_buffer), "Firmware %s", version::project_version_full);
+#endif
     text_progress.SetText(string_view_utf8::MakeRAM(text_progress_buffer));
     progress.set_progress_percent(50);
 

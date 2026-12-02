@@ -4,6 +4,7 @@
 #include <odometer.hpp>
 #include <utils/string_builder.hpp>
 #include <option/has_toolchanger.h>
+#include <option/signature_oak.h>
 #include <time_helper.hpp>
 #include <img_resources.hpp>
 #include <ScreenHandler.hpp>
@@ -100,6 +101,16 @@ constexpr SubStats toolchanges_substat {
 #endif
 
 constexpr std::array stats {
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+    Stat {
+        .title = N_("PapouPrint build"),
+        .fmt_f = [](StringBuilder &sb) { sb.append_string("0.2 DEV"); },
+    },
+    Stat {
+        .title = N_("Lifetime print hours"),
+        .fmt_f = [](StringBuilder &sb) { sb.append_printf("%.1f h", static_cast<double>(Odometer_s::instance().get_time()) / 3600.0); },
+    },
+#endif
     Stat {
         .title = N_("X Axis Travel"),
         .fmt_f = [](StringBuilder &sb) { fmt_distance_mm(sb, Odometer_s::instance().get_axis(Odometer_s::axis_t::X)); },

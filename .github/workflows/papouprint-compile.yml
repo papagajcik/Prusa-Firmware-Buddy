@@ -1,7 +1,7 @@
 name: PapouPrint MK4S compile check
 on:
   push:
-    branches: ['papouprint/0.1.0-alpha']
+    branches: ['papouprint/0.2.0-dev']
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,10 +38,23 @@ jobs:
         run: |
           git diff --name-only b1043d68be188ad27ea72a14e160140e30e589f0 HEAD | while IFS= read -r path; do
             case "$path" in
-              src/gui/screen_home.cpp|papouprint/README.md|.github/workflows/papouprint-compile.yml) ;;
+              src/gui/screen_home.cpp|src/gui/screen_splash.cpp|src/gui/screen_menu_statistics.cpp|src/gui/res/MK4_used_imgs.txt|src/gui/res/png/papouprint_*_80x80*.png|papouprint/*|.github/workflows/papouprint-compile.yml) ;;
               *) echo "Unexpected changed path: $path"; exit 1 ;;
             esac
           done
+      - name: Validate custom icon dimensions
+        if: matrix.source == 'experimental'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          files = sorted(Path('src/gui/res/png').glob('papouprint_*_80x80*.png'))
+          assert len(files) == 21, len(files)
+          for file in files:
+              with Image.open(file) as im:
+                  assert im.size == (80, 80), file
+                  im.verify()
+          PY
       - name: Compile MK4 family
         run: python utils/build.py --preset mk4 --build-type release --bootloader yes
       - name: Run unit tests

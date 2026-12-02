@@ -72,8 +72,13 @@ bool screen_home_data_t::ever_been_opened = false;
         { img::ICON##_64x64, img::ICON##_64x64_focused, img::ICON##_64x64_disabled }
 #endif
 #if HAS_LARGE_DISPLAY()
-    #define GEN_ICON_NAMES(ICON) \
-        { img::ICON##_80x80, img::ICON##_80x80_focused, img::ICON##_80x80_disabled }
+    #if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+        #define GEN_ICON_NAMES(ICON) \
+            { img::papouprint_##ICON##_80x80, img::papouprint_##ICON##_80x80_focused, img::papouprint_##ICON##_80x80_disabled }
+    #else
+        #define GEN_ICON_NAMES(ICON) \
+            { img::ICON##_80x80, img::ICON##_80x80_focused, img::ICON##_80x80_disabled }
+    #endif
 #endif
 
 static constexpr const WindowMultiIconButton::Pngs icons[] = {
@@ -104,8 +109,13 @@ constexpr Rect16 logoRect = Rect16(41, 31, 158, 40);
 #endif
 
 #if HAS_LARGE_DISPLAY()
+#if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
+constexpr size_t buttonsXSpacing = 56;
+constexpr size_t buttonTextWidth = 112;
+#else
 constexpr size_t buttonsXSpacing = 40;
 constexpr size_t buttonTextWidth = 99;
+#endif
 constexpr size_t buttonTextHeight = 23;
 
 constexpr size_t buttonTopOffset = 53;
@@ -238,7 +248,7 @@ screen_home_data_t::screen_home_data_t()
         sb.append_string("SIGNATURE OAK ");
 #else
 #if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
-        sb.append_string("PapouPrint ALPHA ");
+        sb.append_string("PapouPrint DEV ");
 #else
         sb.append_string("PRUSA ");
 #endif
@@ -246,7 +256,7 @@ screen_home_data_t::screen_home_data_t()
         sb.append_string(" ");
 #endif
 #if PRINTER_TYPE == 1 && PRINTER_VERSION == 4 && !SIGNATURE_OAK()
-        sb.append_string("0.1");
+        sb.append_string("0.2");
 #else
         sb.append_string(version::project_version);
         sb.append_string(version::project_version_suffix_short);
